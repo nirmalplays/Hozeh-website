@@ -11,6 +11,21 @@
 <link rel="preload" href="SiteNav.dc.html" as="fetch" crossorigin fetchpriority="low">
 <link rel="modulepreload" href="hz-fx.js" fetchpriority="low">
 <link rel="preload" href="/assets/fonts/Geist-normal-300-700-7.woff2" as="font" type="font/woff2" crossorigin>
+<style>html.hz-lowgpu *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.hz-lowgpu [data-grain]{display:none!important}html.hz-lowgpu [data-lowgpu-still]{animation-play-state:paused!important}</style>
+<script>/* Browsers rendering without a GPU (e.g. hardware acceleration switched off) can't blur or blend
+   over a playing video smoothly: detect that once (off the main thread) and switch to the
+   pre-baked equivalents. See README "Low-GPU mode". */
+(function(){var d=document.documentElement,K='hz-gpu',v=null,t=0;
+try{var s=(localStorage.getItem(K)||'').split('|');v=s[0]||null;t=+s[1]||0;}catch(e){}
+if(v==='0')d.classList.add('hz-lowgpu');
+if(window.__hzCapture)return;
+var seen=false;try{seen=sessionStorage.getItem(K)==='1';sessionStorage.setItem(K,'1');}catch(e){}
+if(v==='1'?Date.now()-t<6048e5:(v==='0'&&seen))return;
+addEventListener('load',function(){setTimeout(function(){try{
+var w=new Worker(URL.createObjectURL(new Blob(["var r=-1;try{var g=new OffscreenCanvas(1,1).getContext('webgl',{failIfMajorPerformanceCaveat:true});r=g?1:0;if(g){var l=g.getExtension('WEBGL_lose_context');l&&l.loseContext();}}catch(e){}postMessage(r)"],{type:'text/javascript'})));
+w.onmessage=function(e){w.terminate();if(e.data<0)return;try{localStorage.setItem(K,e.data+'|'+Date.now());}catch(x){}
+var low=!e.data;if(low!==d.classList.contains('hz-lowgpu')){d.classList.toggle('hz-lowgpu',low);dispatchEvent(new Event('hz-gpu'));}};
+}catch(e){}},1500);});})();</script>
 <script>window.__resources={"https://unpkg.com/react@18.3.1/umd/react.production.min.js":"assets/vendor/react.production.min.js","https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js":"assets/vendor/react-dom.production.min.js"};</script>
 <script src="./support.min.js" defer></script>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}</script>
@@ -70,6 +85,7 @@
       }
     }
   
+html.hz-lowgpu *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.hz-lowgpu [data-grain]{display:none!important}html.hz-lowgpu [data-lowgpu-still]{animation-play-state:paused!important}
 x-dc{display:none!important}
 
 html,body{height:100%;margin:0}#dc-root,#dc-root>.sc-host{height:100%}
@@ -137,6 +153,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       }
     }
   
+html.hz-lowgpu *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.hz-lowgpu [data-grain]{display:none!important}html.hz-lowgpu [data-lowgpu-still]{animation-play-state:paused!important}
 x-dc{display:none!important}
 
 html,body{height:100%;margin:0}#dc-root,#dc-root>.sc-host{height:100%}

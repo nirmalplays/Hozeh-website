@@ -11,6 +11,21 @@
 <link rel="preload" href="SiteNav.dc.html" as="fetch" crossorigin fetchpriority="low">
 <link rel="preload" href="/assets/fonts/Geist-normal-300-700-7.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/posters/hf_20260624_052448_43259007-b7c4-4269-90bd-e3ab14e80075-mono.webp" as="image" fetchpriority="high">
+<style>html.hz-lowgpu *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.hz-lowgpu [data-grain]{display:none!important}html.hz-lowgpu [data-lowgpu-still]{animation-play-state:paused!important}</style>
+<script>/* Browsers rendering without a GPU (e.g. hardware acceleration switched off) can't blur or blend
+   over a playing video smoothly: detect that once (off the main thread) and switch to the
+   pre-baked equivalents. See README "Low-GPU mode". */
+(function(){var d=document.documentElement,K='hz-gpu',v=null,t=0;
+try{var s=(localStorage.getItem(K)||'').split('|');v=s[0]||null;t=+s[1]||0;}catch(e){}
+if(v==='0')d.classList.add('hz-lowgpu');
+if(window.__hzCapture)return;
+var seen=false;try{seen=sessionStorage.getItem(K)==='1';sessionStorage.setItem(K,'1');}catch(e){}
+if(v==='1'?Date.now()-t<6048e5:(v==='0'&&seen))return;
+addEventListener('load',function(){setTimeout(function(){try{
+var w=new Worker(URL.createObjectURL(new Blob(["var r=-1;try{var g=new OffscreenCanvas(1,1).getContext('webgl',{failIfMajorPerformanceCaveat:true});r=g?1:0;if(g){var l=g.getExtension('WEBGL_lose_context');l&&l.loseContext();}}catch(e){}postMessage(r)"],{type:'text/javascript'})));
+w.onmessage=function(e){w.terminate();if(e.data<0)return;try{localStorage.setItem(K,e.data+'|'+Date.now());}catch(x){}
+var low=!e.data;if(low!==d.classList.contains('hz-lowgpu')){d.classList.toggle('hz-lowgpu',low);dispatchEvent(new Event('hz-gpu'));}};
+}catch(e){}},1500);});})();</script>
 <script>window.__resources={"https://unpkg.com/react@18.3.1/umd/react.production.min.js":"assets/vendor/react.production.min.js","https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js":"assets/vendor/react-dom.production.min.js"};</script>
 <script src="./support.min.js" defer></script>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}</script>
@@ -72,6 +87,7 @@
       }
     }
   
+html.hz-lowgpu *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.hz-lowgpu [data-grain]{display:none!important}html.hz-lowgpu [data-lowgpu-still]{animation-play-state:paused!important}
 x-dc{display:none!important}
 
 html,body{height:100%;margin:0}#dc-root,#dc-root>.sc-host{height:100%}
@@ -158,6 +174,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       }
     }
   
+html.hz-lowgpu *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.hz-lowgpu [data-grain]{display:none!important}html.hz-lowgpu [data-lowgpu-still]{animation-play-state:paused!important}
 x-dc{display:none!important}
 
 html,body{height:100%;margin:0}#dc-root,#dc-root>.sc-host{height:100%}
@@ -643,8 +660,8 @@ a{color:#fff;text-decoration:none}a:hover{color:#fff}
 <div aria-hidden="true" style="position:absolute;inset:0;background:hsl(272 85% 62%);mix-blend-mode:color;opacity:.28"></div>
 <div data-rays="1" aria-hidden="true" style="position:absolute;inset:0;transition:transform 1.2s ease-out;pointer-events:none">
 <div style="position:absolute;left:62%;top:-8%;width:0;height:0">
-<div style="position:absolute;left:-70vw;top:0;width:140vw;height:130vh;transform-origin:50% 0;animation:hzSway 14s ease-in-out infinite;background:conic-gradient(from 180deg at 50% 0%, transparent 156deg, rgba(255,255,255,.03) 163deg, rgba(255,255,255,.08) 169deg, rgba(255,255,255,.14) 175deg, rgba(255,255,255,.17) 180deg, rgba(255,255,255,.14) 185deg, rgba(255,255,255,.08) 191deg, rgba(255,255,255,.03) 197deg, transparent 204deg)"></div>
-<div style="position:absolute;left:-70vw;top:0;width:140vw;height:120vh;transform-origin:50% 0;animation:hzSway 11s ease-in-out -3s infinite reverse;background:conic-gradient(from 180deg at 50% 0%, transparent 168deg, rgba(255,255,255,.03) 172deg, rgba(255,255,255,.08) 175deg, rgba(255,255,255,.11) 178deg, rgba(255,255,255,.08) 181deg, rgba(255,255,255,.03) 184deg, transparent 188deg)"></div>
+<div data-lowgpu-still="1" style="position:absolute;left:-70vw;top:0;width:140vw;height:130vh;transform-origin:50% 0;animation:hzSway 14s ease-in-out infinite;background:conic-gradient(from 180deg at 50% 0%, transparent 156deg, rgba(255,255,255,.03) 163deg, rgba(255,255,255,.08) 169deg, rgba(255,255,255,.14) 175deg, rgba(255,255,255,.17) 180deg, rgba(255,255,255,.14) 185deg, rgba(255,255,255,.08) 191deg, rgba(255,255,255,.03) 197deg, transparent 204deg)"></div>
+<div data-lowgpu-still="1" style="position:absolute;left:-70vw;top:0;width:140vw;height:120vh;transform-origin:50% 0;animation:hzSway 11s ease-in-out -3s infinite reverse;background:conic-gradient(from 180deg at 50% 0%, transparent 168deg, rgba(255,255,255,.03) 172deg, rgba(255,255,255,.08) 175deg, rgba(255,255,255,.11) 178deg, rgba(255,255,255,.08) 181deg, rgba(255,255,255,.03) 184deg, transparent 188deg)"></div>
 </div>
 </div>
 <div aria-hidden="true" style="position:absolute;inset:0;background:radial-gradient(80% 70% at 70% 45%, transparent 0%, rgba(0,0,0,.55) 60%, rgba(0,0,0,.92) 100%),linear-gradient(#000 0%, transparent 16%, transparent 84%, #000 100%)"></div>

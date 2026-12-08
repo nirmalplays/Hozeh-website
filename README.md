@@ -32,7 +32,17 @@ ffmpeg -i hf_X.mp4 -an -c:v libx264 -preset slow -crf 26 -movflags +faststart -c
 ffmpeg -ss 0 -i hf_X.mp4 -frames:v 1 -vf "format=gbrp,colorchannelmixer=$G,lutrgb=r=$L:g=$L:b=$L" -c:v libwebp -quality 80 ../posters/hf_X-mono.webp
 ```
 
+For the low-GPU mode (below) each video also needs a `-tint` version with the purple tint baked in
+(`python tools/tint/mkcube.py 0.22` writes `tint.cube`, an exact LUT of the `mix-blend-mode:color` overlay):
+
+```bash
+ffmpeg -i hf_X.mp4 -an -c:v libx264 -preset slow -crf 26 -movflags +faststart -colorspace bt709 -color_primaries bt709 -color_trc bt709   -vf "scale=in_color_matrix=bt709:in_range=tv:out_range=pc,format=gbrp,colorchannelmixer=$G,lutrgb=r=$L:g=$L:b=$L,lut3d=tint.cube:interp=tetrahedral,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" hf_X-tint.mp4
+ffmpeg -i ../posters/hf_X-mono.webp -vf "format=gbrp,lut3d=tint.cube:interp=tetrahedral" -c:v libwebp -quality 80 ../posters/hf_X-tint.webp
+```
+
 ## Performance notes
+
+- **Low-GPU mode.** Browsers drawing without a GPU (e.g. hardware acceleration switched off, common in Brave) can't blend or blur over a playing video smoothly. The page head checks once, in a worker, whether WebGL would be software-rendered and caches the answer (`localStorage['hz-gpu']`). If so it sets `html.hz-lowgpu`, which: plays the `-tint` videos/posters instead of a blend overlay, drops `backdrop-filter`, hides the 5% film grain, pauses decorative loops marked `data-lowgpu-still`, and skips the hover colour video. Everyone with a GPU gets the normal path.
 
 - React is served from `assets/vendor/` (same origin) via `window.__resources` in each page head; this also stops the runtime re-fetching the page and rendering it twice.
 - Pages load `support.min.js` (esbuild-minified `support.js`). If `support.js` is regenerated, re-minify: `npx esbuild support.js --minify --outfile=support.min.js`.

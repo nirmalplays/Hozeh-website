@@ -10,7 +10,7 @@
 <div ref="{{ wrapRef }}" style="position:absolute;inset:0;overflow:hidden;background:#000">
 <video ref="{{ vidRef }}" poster="{{ poster }}" preload="metadata" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:{{ fit }};object-position:{{ position }};opacity:{{ opacity }};transition:opacity 1.2s ease"></video>
 <video ref="{{ lifeRef }}" preload="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:{{ fit }};object-position:{{ position }};filter:grayscale(.4) contrast(1.1) brightness(.85);display:{{ lifeDisplay }};opacity:{{ lifeOpacity }};transition:opacity .8s ease;pointer-events:none"></video>
-<sc-if value="{{ duo }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;background:hsl(272 85% 62%);mix-blend-mode:color;opacity:{{ tint }};pointer-events:none"></div></sc-if>
+<sc-if value="{{ showTint }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;background:hsl(272 85% 62%);mix-blend-mode:color;opacity:{{ tint }};pointer-events:none"></div></sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:640,&quot;height&quot;:360},&quot;src&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;assets/video/hf_20260325_125119_8e5ae31c-0021-4396-bc08-f7aebeb877a2.mp4&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;hls&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;poster&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;treatment&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;none&quot;,&quot;duotone&quot;],&quot;default&quot;:&quot;none&quot;,&quot;tsType&quot;:&quot;'none'|'duotone'&quot;},&quot;tint&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:0.6,&quot;step&quot;:0.01,&quot;default&quot;:0.18,&quot;tsType&quot;:&quot;number&quot;},&quot;fit&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;cover&quot;,&quot;contain&quot;],&quot;default&quot;:&quot;cover&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;position&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;50% 50%&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;eager&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
@@ -18,15 +18,30 @@ class Component extends DCLogic {
   // Perf: the grayscale/contrast/brightness "duotone" look is baked into *-mono.mp4 / *-mono.webp
   // (see README). Playing those needs no per-frame CSS filter. The colour original is only
   // loaded on first hover of a [data-life] host, to keep the "comes to life" hover effect.
-  state = { playing: false, life: false, lifeReady: false, lifeUsed: false };
+  // Low-GPU mode (html.hz-lowgpu, set by the page head when the browser renders without a GPU):
+  // play *-tint.mp4 / *-tint.webp, which also have the purple mix-blend-mode:color tint baked in,
+  // instead of blending an overlay over every video frame on the CPU; skip the hover effect.
+  state = { playing: false, life: false, lifeReady: false, lifeUsed: false, low: document.documentElement.classList.contains('hz-lowgpu') };
   vidRef = React.createRef();
   lifeRef = React.createRef();
   wrapRef = React.createRef();
   duo() { return (this.props.treatment || 'none') === 'duotone'; }
-  monoSrc() {
+  baked() { return this.duo() && !this.props.hls && /\/hf_[\w-]+\.mp4$/.test(this.props.src || ''); }
+  monoSrc(low = this.state.low) {
     const src = this.props.src || '';
-    return this.duo() && !this.props.hls && /\/hf_[\w-]+\.mp4$/.test(src) ? src.replace(/\.mp4$/, '-mono.mp4') : src;
+    return this.baked() ? src.replace(/\.mp4$/, low ? '-tint.mp4' : '-mono.mp4') : src;
   }
+  onGpu = () => {
+    const low = document.documentElement.classList.contains('hz-lowgpu');
+    if (low === this.state.low) return;
+    this.setState({ low, life: false });
+    const v = this.vidRef.current;
+    if (v && this.attached && this.baked()) {
+      const t = v.currentTime; v.src = this.monoSrc(low);
+      v.addEventListener('loadedmetadata', () => { try { v.currentTime = t; } catch (e) {} }, { once: true });
+      if (this.visible) this.play();
+    }
+  };
   loadHls() {
     if (window.Hls) return Promise.resolve(window.Hls);
     if (!window.__hzHls) window.__hzHls = new Promise((res, rej) => {
@@ -60,7 +75,7 @@ class Component extends DCLogic {
     l.src = this.props.src;
   }
   startLife() {
-    const l = this.lifeRef.current, v = this.vidRef.current; if (!l || !this.duo() || this.props.hls) return;
+    const l = this.lifeRef.current, v = this.vidRef.current; if (!l || !this.duo() || this.props.hls || this.state.low) return;
     clearTimeout(this.lifeOff);
     if (!this.state.lifeUsed) { this.setupLife(l); this.setState({ lifeUsed: true }); }
     const sync = () => { try { if (v && v.duration) l.currentTime = v.currentTime % (l.duration || v.duration); } catch (e) {} };
@@ -78,6 +93,7 @@ class Component extends DCLogic {
     v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
     this.onPlaying = () => { if (!this.state.playing) this.setState({ playing: true }); };
     v.addEventListener('playing', this.onPlaying);
+    window.addEventListener('hz-gpu', this.onGpu);
     if ((window.HZ_HONOR_REDUCED_MOTION===true&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     if (this.props.eager) this.attach();
     if (!('IntersectionObserver' in window)) { this.attach(); this.play(); return; }
@@ -90,13 +106,14 @@ class Component extends DCLogic {
     this.near.observe(this.wrapRef.current); this.vis.observe(this.wrapRef.current);
     const host = this.wrapRef.current.closest('[data-life]');
     if (host && window.matchMedia('(hover: hover)').matches) {
-      this.enter = () => { this.setState({ life: true }); this.startLife(); };
+      this.enter = () => { if (this.state.low) return; this.setState({ life: true }); this.startLife(); };
       this.leave = () => { this.setState({ life: false }); this.stopLife(); };
       host.addEventListener('mouseenter', this.enter); host.addEventListener('mouseleave', this.leave); this.host = host;
     }
   }
   componentWillUnmount() {
     clearTimeout(this.lifeOff);
+    window.removeEventListener('hz-gpu', this.onGpu);
     this.near && this.near.disconnect(); this.vis && this.vis.disconnect();
     this.h && this.h.destroy();
     if (this.host) { this.host.removeEventListener('mouseenter', this.enter); this.host.removeEventListener('mouseleave', this.leave); }
@@ -104,7 +121,7 @@ class Component extends DCLogic {
   posterFor() {
     if (this.props.poster) return this.props.poster;
     const m = /\/(hf_[\w-]+)\.mp4$/.exec(this.props.src || '');
-    return m && this.duo() ? 'assets/posters/' + m[1] + '-mono.webp' : undefined;
+    return m && this.duo() ? 'assets/posters/' + m[1] + (this.state.low && !this.props.hls ? '-tint' : '-mono') + '.webp' : undefined;
   }
   renderVals() {
     const duo = this.duo();
@@ -113,7 +130,7 @@ class Component extends DCLogic {
       poster: this.posterFor(),
       fit: this.props.fit || 'cover',
       position: this.props.position || '50% 50%',
-      duo, tint: this.props.tint ?? 0.18,
+      duo, showTint: duo && !(this.state.low && this.baked()), tint: this.props.tint ?? 0.18,
       lifeDisplay: this.state.lifeUsed ? 'block' : 'none',
       lifeOpacity: this.state.life && this.state.lifeReady ? 1 : 0,
       opacity: (this.posterFor() || this.state.playing) ? 1 : 0

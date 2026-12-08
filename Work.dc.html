@@ -3,7 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="./support.js"></script>
+<link rel="preload" href="assets/vendor/react.production.min.js" as="script">
+<link rel="preload" href="assets/vendor/react-dom.production.min.js" as="script">
+<link rel="preload" href="BgVideo.dc.html" as="fetch" crossorigin>
+<link rel="preload" href="FinalCta.dc.html" as="fetch" crossorigin>
+<link rel="preload" href="SiteFooter.dc.html" as="fetch" crossorigin>
+<link rel="preload" href="SiteNav.dc.html" as="fetch" crossorigin>
+<link rel="modulepreload" href="hz-fx.js">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Geist:wght@300..700&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;family=Roboto+Flex:wdth,wght@70..151,200..1000&amp;display=swap" as="style">
+<script>window.__resources={"https://unpkg.com/react@18.3.1/umd/react.production.min.js":"assets/vendor/react.production.min.js","https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js":"assets/vendor/react-dom.production.min.js"};</script>
+<script src="./support.min.js"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 <x-dc>
@@ -13,7 +25,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Geist:wght@300..700&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;family=Roboto+Flex:opsz,wght,wdth@8..144,100..1000,25..151&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Geist:wght@300..700&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;family=Roboto+Flex:wdth,wght@70..151,200..1000&amp;display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;background:#000;color:#fff}
@@ -21,7 +33,7 @@ body{font-family:'Geist',system-ui,sans-serif;-webkit-font-smoothing:antialiased
 a{color:#fff;text-decoration:none}a:hover{color:#fff}
 ::selection{background:hsl(272 85% 62%);color:#fff}
 :focus-visible{outline:2px solid hsl(272 70% 60%);outline-offset:3px}
-@keyframes hzTravel{0%{left:0;opacity:0}8%{opacity:1}92%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes hzTravel{0%{transform:translateX(0);opacity:0}8%{opacity:1}92%{opacity:1}100%{transform:translateX(100%);opacity:0}}
 @keyframes hzFadeIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 </style>
 </helmet>
@@ -70,7 +82,7 @@ a{color:#fff;text-decoration:none}a:hover{color:#fff}
 <div style="padding:clamp(22px,3vw,40px);border-radius:32px;background:#050505;border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px"><span style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,.55)">THE COUPON-PARTNERSHIP LOOP</span><span style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,.4)">VALUE FOR BOTH SIDES</span></div>
 <div data-coupon="1" style="position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:12px">
-<div aria-hidden="true" style="position:absolute;left:6%;right:6%;top:50%;height:1px;background:rgba(255,255,255,.18)"><i style="position:absolute;top:-3px;width:7px;height:7px;border-radius:9px;background:#fff;box-shadow:0 0 12px #fff;animation:hzTravel 4.5s linear infinite"></i></div>
+<div aria-hidden="true" style="position:absolute;left:6%;right:6%;top:50%;height:1px;background:rgba(255,255,255,.18)"><span style="position:absolute;inset:0;animation:hzTravel 4.5s linear infinite"><i style="position:absolute;left:0;top:-3px;width:7px;height:7px;border-radius:9px;background:#fff;box-shadow:0 0 12px #fff"></i></span></div>
 <sc-for list="{{ loop }}" as="n" hint-placeholder-count="5">
 <div data-cnode="1" style="position:relative;padding:18px 16px;border-radius:20px;background:rgba(12,12,12,.9);box-shadow:inset 0 1px 1px rgba(255,255,255,.14), inset 0 0 0 1px rgba(255,255,255,.1);display:flex;flex-direction:column;gap:8px;transition:box-shadow .4s ease, background .4s ease">
 <span style="font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.2em;color:rgba(255,255,255,.5)">{{ n.n }}</span>

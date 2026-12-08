@@ -3,7 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="./support.js"></script>
+<link rel="preload" href="assets/vendor/react.production.min.js" as="script">
+<link rel="preload" href="assets/vendor/react-dom.production.min.js" as="script">
+<link rel="preload" href="BgVideo.dc.html" as="fetch" crossorigin>
+<link rel="preload" href="FinalCta.dc.html" as="fetch" crossorigin>
+<link rel="preload" href="SiteFooter.dc.html" as="fetch" crossorigin>
+<link rel="preload" href="SiteNav.dc.html" as="fetch" crossorigin>
+<link rel="modulepreload" href="hz-fx.js">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Geist:wght@300..700&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;family=Roboto+Flex:wdth,wght@70..151,200..1000&amp;display=swap" as="style">
+<script>window.__resources={"https://unpkg.com/react@18.3.1/umd/react.production.min.js":"assets/vendor/react.production.min.js","https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js":"assets/vendor/react-dom.production.min.js"};</script>
+<script src="./support.min.js"></script>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 <x-dc>
@@ -13,7 +25,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Geist:wght@300..700&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;family=Roboto+Flex:opsz,wght,wdth@8..144,100..1000,25..151&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Geist:wght@300..700&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;family=Roboto+Flex:wdth,wght@70..151,200..1000&amp;display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;background:#000;color:#fff}
@@ -34,9 +46,9 @@ a{color:#fff;text-decoration:none}a:hover{color:#fff}
 <div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(90deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,.45) 55%, rgba(0,0,0,.2) 100%),linear-gradient(to top,#000 0%,transparent 45%)"></div>
 <div data-rays="1" aria-hidden="true" style="position:absolute;inset:0;transition:transform 1.2s ease-out;pointer-events:none">
 <div style="position:absolute;left:50%;top:-8%;width:0;height:0">
-<div style="position:absolute;left:-70vw;top:0;width:140vw;height:130vh;transform-origin:50% 0;animation:hzSway 14s ease-in-out infinite;background:conic-gradient(from 180deg at 50% 0%, transparent 160deg, rgba(255,255,255,.10) 171deg, rgba(255,255,255,.22) 180deg, rgba(255,255,255,.10) 189deg, transparent 200deg);filter:blur(18px)"></div>
-<div style="position:absolute;left:-70vw;top:0;width:140vw;height:120vh;transform-origin:50% 0;animation:hzSway 11s ease-in-out -3s infinite reverse;background:conic-gradient(from 180deg at 50% 0%, transparent 170deg, rgba(255,255,255,.14) 177deg, rgba(255,255,255,.05) 181deg, rgba(255,255,255,.12) 184deg, transparent 190deg);filter:blur(6px)"></div>
-<div style="position:absolute;left:-220px;top:-120px;width:440px;height:240px;border-radius:50%;background:radial-gradient(50% 50% at 50% 50%, rgba(255,255,255,.55), transparent 70%);filter:blur(20px)"></div>
+<div style="position:absolute;left:-70vw;top:0;width:140vw;height:130vh;transform-origin:50% 0;animation:hzSway 14s ease-in-out infinite;background:conic-gradient(from 180deg at 50% 0%, transparent 152deg, rgba(255,255,255,.04) 160deg, rgba(255,255,255,.10) 168deg, rgba(255,255,255,.17) 175deg, rgba(255,255,255,.21) 180deg, rgba(255,255,255,.17) 185deg, rgba(255,255,255,.10) 192deg, rgba(255,255,255,.04) 200deg, transparent 208deg)"></div>
+<div style="position:absolute;left:-70vw;top:0;width:140vw;height:120vh;transform-origin:50% 0;animation:hzSway 11s ease-in-out -3s infinite reverse;background:conic-gradient(from 180deg at 50% 0%, transparent 167deg, rgba(255,255,255,.04) 171deg, rgba(255,255,255,.11) 175deg, rgba(255,255,255,.12) 177deg, rgba(255,255,255,.08) 180deg, rgba(255,255,255,.10) 183deg, rgba(255,255,255,.04) 187deg, transparent 192deg)"></div>
+<div style="position:absolute;left:-260px;top:-160px;width:520px;height:320px;border-radius:50%;background:radial-gradient(closest-side, rgba(255,255,255,.42), rgba(255,255,255,.26) 30%, rgba(255,255,255,.1) 60%, rgba(255,255,255,.025) 82%, transparent)"></div>
 </div>
 </div>
 <div aria-hidden="true" style="position:absolute;left:50%;bottom:-200px;width:1200px;max-width:130%;height:460px;transform:translateX(-50%);background:radial-gradient(50% 50% at 50% 50%, hsl(272 85% 62% / .22), transparent 70%)"></div>

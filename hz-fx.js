@@ -8,7 +8,12 @@ export function initFx() {
   const offs = [];
   const on = (t, e, f, o) => { t.addEventListener(e, f, o); offs.push(() => t.removeEventListener(e, f, o)); };
   const fx = []; let ticking = false;
-  const run = () => { ticking = false; fx.forEach(f => f()); };
+  // Each fx reads layout and may return a write fn; writes run after all reads (no forced reflows).
+  const run = () => { ticking = false; const ws = fx.map(f => f()); for (const w of ws) if (typeof w === 'function') w(); };
+  const watchers = new Map();
+  const vio = 'IntersectionObserver' in W ? new IntersectionObserver(es => es.forEach(en => { const cb = watchers.get(en.target); if (cb) cb(en.isIntersecting); }), { rootMargin: '100px 0px' }) : null;
+  if (vio) offs.push(() => vio.disconnect());
+  const whenVisible = (el, cb) => { if (!vio) return cb(true); watchers.set(el, cb); vio.observe(el); };
   const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(run); } };
   on(W, 'scroll', req, { passive: true }); on(W, 'resize', req);
 
@@ -33,19 +38,24 @@ export function initFx() {
       w.style.opacity = String(0.12 + 0.88 * k); if (fine) w.style.filter = k >= 1 ? 'none' : `blur(${(1 - k) * 6}px)`;
     });
     if (reduce) { set(ws.length); return; }
-    fx.push(() => { const r = p.getBoundingClientRect(), vh = innerHeight; set(clamp((vh * 0.88 - r.top) / (r.height + vh * 0.3), 0, 1) * ws.length); });
+    fx.push(() => { const r = p.getBoundingClientRect(), vh = innerHeight, n = clamp((vh * 0.88 - r.top) / (r.height + vh * 0.3), 0, 1) * ws.length; return () => set(n); });
   });
 
   if (fine && !reduce) {
     q('[data-tilt]').forEach(el => {
       const k = parseFloat(el.dataset.tilt) || 6, inner = el.querySelector('[data-tilt-inner]');
+      let ev = null, raf = 0;
       on(el, 'mousemove', e => {
-        const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-        el.style.transform = `perspective(1200px) rotateX(${-y * k}deg) rotateY(${x * k}deg)`;
-        el.style.setProperty('--hx', ((x + 0.5) * 100) + '%'); el.style.setProperty('--hy', ((y + 0.5) * 100) + '%');
-        if (inner) inner.style.transform = `translate3d(${-x * 24}px,${-y * 24}px,0) scale(1.05)`;
-      });
-      on(el, 'mouseleave', () => { el.style.transform = ''; if (inner) inner.style.transform = ''; });
+        ev = e; if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0; if (!ev) return;
+          const r = el.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width - 0.5, y = (ev.clientY - r.top) / r.height - 0.5;
+          el.style.transform = `perspective(1200px) rotateX(${-y * k}deg) rotateY(${x * k}deg)`;
+          el.style.setProperty('--hx', ((x + 0.5) * 100) + '%'); el.style.setProperty('--hy', ((y + 0.5) * 100) + '%');
+          if (inner) inner.style.transform = `translate3d(${-x * 24}px,${-y * 24}px,0) scale(1.05)`;
+        });
+      }, { passive: true });
+      on(el, 'mouseleave', () => { ev = null; el.style.transform = ''; if (inner) inner.style.transform = ''; });
     });
     const ds = q('[data-depth]'); let mx = 0, my = 0, raf = 0;
     if (ds.length) on(W, 'mousemove', e => {
@@ -61,7 +71,7 @@ export function initFx() {
       else { el.style.transition = 'transform .6s ease-in-out'; el.style.transform = ''; }
     }), { passive: true });
   }
-  if (fine) q('[data-spot]').forEach(c => on(c, 'mousemove', e => { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); }));
+  if (fine) q('[data-spot]').forEach(c => { let ev = null, raf = 0; on(c, 'mousemove', e => { ev = e; if (!raf) raf = requestAnimationFrame(() => { raf = 0; const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (ev.clientX - r.left) + 'px'); c.style.setProperty('--my', (ev.clientY - r.top) + 'px'); }); }, { passive: true }); });
 
   q('[data-hovercard]').forEach(c => {
     const p = c.querySelector('[data-hoverpanel]'); if (!p) return;
@@ -72,25 +82,31 @@ export function initFx() {
 
   q('[data-stack]').forEach(w => {
     const cards = q('[data-card]', w); if (reduce || cards.length < 2) return; let tops = null, flat = false;
+    // Dim with a black overlay's opacity (compositor-only) instead of filter:brightness() every scroll frame.
+    const dims = cards.map(c => c.querySelector('[data-dim]') || (() => {
+      const d = doc.createElement('div'); d.setAttribute('data-dim', ''); d.setAttribute('aria-hidden', 'true');
+      d.style.cssText = 'position:absolute;inset:-1px;border-radius:inherit;background:#000;opacity:0;pointer-events:none;z-index:2';
+      c.appendChild(d); return d;
+    })());
     on(W, 'resize', () => { tops = null; });
     fx.push(() => {
-      if (innerWidth < 900) { if (!flat) { flat = true; cards.forEach(c => { c.style.transform = ''; c.style.filter = ''; }); } return; }
+      if (innerWidth < 900) { if (!flat) { flat = true; cards.forEach((c, i) => { c.style.transform = ''; dims[i].style.opacity = '0'; }); } return; }
       flat = false;
       if (!tops) tops = cards.map(c => parseFloat(getComputedStyle(c).top) || 100);
       const vh = innerHeight, rects = cards.map(c => c.getBoundingClientRect().top);
-      cards.forEach((c, i) => {
+      return () => cards.forEach((c, i) => {
         let depth = 0;
         for (let j = i + 1; j < cards.length; j++) depth += clamp((vh - rects[j]) / (vh - tops[j]), 0, 1);
         const inc = clamp((rects[i] - tops[i]) / (vh * 0.8), 0, 1);
-        c.style.transform = `perspective(1600px) rotateX(${inc * 12}deg) scale(${(1 - depth * 0.05).toFixed(4)})`;
-        c.style.filter = depth > 0.05 ? `brightness(${(1 - depth * 0.3).toFixed(3)})` : '';
+        c.style.transform = `perspective(1600px) rotateX(${(inc * 12).toFixed(3)}deg) scale(${(1 - depth * 0.05).toFixed(4)})`;
+        dims[i].style.opacity = depth > 0.05 ? (depth * 0.3).toFixed(3) : '0';
       });
     });
   });
 
   q('[data-zoom]').forEach(sec => {
     const m = sec.querySelector('[data-zoom-media]'); if (!m || reduce) return;
-    fx.push(() => { const r = sec.getBoundingClientRect(), p = clamp((innerHeight - r.top) / (innerHeight + r.height), 0, 1); m.style.transform = `scale(${(1 + p * 0.08).toFixed(4)})`; });
+    fx.push(() => { const r = sec.getBoundingClientRect(), p = clamp((innerHeight - r.top) / (innerHeight + r.height), 0, 1); return () => { m.style.transform = `scale(${(1 + p * 0.08).toFixed(4)})`; }; });
   });
 
   // Hero screen recede (PageHero)
@@ -98,8 +114,11 @@ export function initFx() {
     const s = sec.querySelector('[data-recede-screen]'), c = sec.querySelector('[data-recede-content]'); if (!s || reduce) return;
     fx.push(() => {
       const r = sec.getBoundingClientRect(), p = clamp(-r.top / r.height, 0, 1);
+      if (p === sec._p) return; sec._p = p;
+      return () => {
       s.style.transform = `perspective(1400px) rotateX(${p * 14}deg) scale(${1 - p * 0.12})`; s.style.borderRadius = `${p * 40}px`;
       if (c) { c.style.transform = `translateY(${-p * 60}px)`; c.style.opacity = String(clamp(1 - p * 1.4, 0, 1)); }
+      };
     });
   });
 
@@ -120,8 +139,9 @@ export function initFx() {
   q('[data-type]').forEach(el => {
     const list = el.dataset.type.split('|');
     if (reduce) { el.textContent = list[0]; return; }
-    let li = 0, ci = 0, del = false, tid;
-    const sch = ms => { tid = setTimeout(step, ms); };
+    let li = 0, ci = 0, del = false, tid, shown = true, parked = false;
+    const sch = ms => { tid = setTimeout(() => { if (shown) step(); else parked = true; }, ms); };
+    whenVisible(el, v => { shown = v; if (v && parked) { parked = false; step(); } });
     const step = () => {
       const w = list[li];
       if (!del) { ci++; el.textContent = w.slice(0, ci); if (ci >= w.length) { del = true; return sch(1900); } return sch(55); }
@@ -131,8 +151,14 @@ export function initFx() {
   });
 
   if ('IntersectionObserver' in W) {
-    const io3 = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) en.target.removeAttribute('data-off'); else en.target.setAttribute('data-off', ''); }), { rootMargin: '200px 0px' });
-    q('section, [data-offpause]').forEach(e => io3.observe(e)); offs.push(() => io3.disconnect());
+    const els = q('section, [data-offpause]');
+    const smil = new Map(els.map(el => [el, q('svg', el).filter(v => v.pauseAnimations && v.querySelector('animate,animateTransform,animateMotion'))]));
+    const io3 = new IntersectionObserver(es => es.forEach(en => {
+      const vis = en.isIntersecting;
+      if (vis) en.target.removeAttribute('data-off'); else en.target.setAttribute('data-off', '');
+      (smil.get(en.target) || []).forEach(v => vis ? v.unpauseAnimations() : v.pauseAnimations());
+    }), { rootMargin: '200px 0px' });
+    els.forEach(e => io3.observe(e)); offs.push(() => io3.disconnect());
   }
 
   run(); on(W, 'load', req);

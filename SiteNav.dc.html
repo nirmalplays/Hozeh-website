@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="./support.js"></script>
+<script src="./support.min.js"></script>
 </head>
 <body>
 <x-dc>
@@ -69,13 +69,22 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 class Component extends DCLogic {
   state = { scrolled: false, open: false, mobile: typeof window !== 'undefined' && window.innerWidth < 900 };
   componentDidMount() {
+    // "Scrolled" state via an IntersectionObserver sentinel at 40px: no scroll listener, and no
+    // window.scrollY read (which forces a synchronous style + layout on every scroll event).
     this.onS = () => { const s = window.scrollY > 40; if (s !== this.state.scrolled) this.setState({ scrolled: s }); };
+    if ('IntersectionObserver' in window) {
+      const sen = document.createElement('div'); sen.setAttribute('aria-hidden', 'true');
+      sen.style.cssText = 'position:absolute;top:40px;left:0;width:1px;height:1px;pointer-events:none;visibility:hidden';
+      document.body.appendChild(sen); this.sen = sen;
+      this.sio = new IntersectionObserver(es => { const e = es[es.length - 1]; const s = !e.isIntersecting && e.boundingClientRect.top < 0; if (s !== this.state.scrolled) this.setState({ scrolled: s }); });
+      this.sio.observe(sen);
+    }
     this.onR = () => { const m = window.innerWidth < 900; if (m !== this.state.mobile) { this.setState({ mobile: m }); if (!m && this.state.open) this.setOpen(false); } };
     this.onK = e => { if (e.key === 'Escape' && this.state.open) this.setOpen(false); };
-    window.addEventListener('scroll', this.onS, { passive: true });
+    if (!this.sio) window.addEventListener('scroll', this.onS, { passive: true });
     window.addEventListener('resize', this.onR);
     window.addEventListener('keydown', this.onK);
-    this.onS(); this.onR();
+    if (!this.sio) this.onS(); this.onR();
     const reduce = (window.HZ_HONOR_REDUCED_MOTION===true&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     this.onC = e => {
       if (!e.clientX && !e.clientY) return;
@@ -98,6 +107,7 @@ class Component extends DCLogic {
   componentWillUnmount() {
     document.documentElement.style.overflow = this._prevOv || '';
     window.removeEventListener('scroll', this.onS); window.removeEventListener('resize', this.onR);
+    this.sio && this.sio.disconnect(); this.sen && this.sen.remove();
     window.removeEventListener('keydown', this.onK); document.removeEventListener('click', this.onC);
   }
   renderVals() {

@@ -36,7 +36,14 @@ ffmpeg -ss 0 -i hf_X.mp4 -frames:v 1 -vf "format=gbrp,colorchannelmixer=$G,lutrg
 
 - React is served from `assets/vendor/` (same origin) via `window.__resources` in each page head; this also stops the runtime re-fetching the page and rendering it twice.
 - Pages load `support.min.js` (esbuild-minified `support.js`). If `support.js` is regenerated, re-minify: `npx esbuild support.js --minify --outfile=support.min.js`.
-- Each page head preloads its components, fonts CSS and (home/technology) the hero poster, and has speculation rules so internal links prerender on hover.
+- Each page head preloads (at low priority, so they never delay first paint) React and its components, plus the body font and (home/technology) the hero poster, and has speculation rules so internal links prerender on hover.
+- Fonts are self-hosted in `assets/fonts/` (`fonts-v2.css` + woff2 from Google Fonts; Geist latin is preloaded and uses `font-display:block`, so the first paint is already in its final font). If the font set changes, regenerate the files and bump the CSS file name (assets are cached immutably).
+- **Prerendered first paint.** Each page has a static snapshot of its first render baked in between `<!--hz-ssr-->` markers (inside a declarative shadow root, so it never clashes with the live app's IDs/selectors). It paints immediately; React renders the live page hidden underneath and replaces the snapshot as soon as it is ready (on Home, after the hero intro). Browsers without declarative shadow DOM just skip it. **After editing any page or component, re-run the prerender** with the site served locally (`npx serve -l 5173` with `cleanUrls` off):
+  ```
+  cd tools && npm i && cd ..
+  node tools/prerender.mjs http://localhost:5173/
+  ```
+  Component `componentDidMount`s start with `if (window.__hzCapture) return;` so the capture records the pure template before effects run — keep that line in new components.
 - Avoid `filter`, `backdrop-filter` and `mix-blend-mode` on large or continuously animating layers, and animate `transform`/`opacity` rather than `top`/`left`. Scroll effects in `hz-fx.js` read layout first and return a write function.
 
 ## Before launch

@@ -72,6 +72,7 @@ class Component extends DCLogic {
     this.lifeOff = setTimeout(() => { const l = this.lifeRef.current; if (l && !this.state.life) l.pause(); }, 900);
   }
   componentDidMount() {
+    if (window.__hzCapture) return; /* prerender: snapshot the template before effects run */
     const v = this.vidRef.current; if (!v) return;
     v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
     v.setAttribute('playsinline', ''); v.setAttribute('muted', '');

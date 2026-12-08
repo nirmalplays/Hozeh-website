@@ -1,0 +1,7 @@
+{
+  "name": "hozeh-tools",
+  "private": true,
+  "type": "module",
+  "description": "Build-time helpers (not deployed). prerender.mjs bakes static snapshots into the pages.",
+  "devDependencies": { "puppeteer-core": "^24.43.1" }
+}

@@ -69,6 +69,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 class Component extends DCLogic {
   state = { scrolled: false, open: false, mobile: typeof window !== 'undefined' && window.innerWidth < 900 };
   componentDidMount() {
+    if (window.__hzCapture) return; /* prerender: snapshot the template before effects run */
     // "Scrolled" state via an IntersectionObserver sentinel at 40px: no scroll listener, and no
     // window.scrollY read (which forces a synchronous style + layout on every scroll event).
     this.onS = () => { const s = window.scrollY > 40; if (s !== this.state.scrolled) this.setState({ scrolled: s }); };

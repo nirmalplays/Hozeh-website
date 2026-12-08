@@ -46,6 +46,7 @@
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:700}}">
 class Component extends DCLogic {
   componentDidMount() {
+    if (window.__hzCapture) return; /* prerender: snapshot the template before effects run */
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches || (window.HZ_HONOR_REDUCED_MOTION===true&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     let mx = -9999, my = -9999, raf = 0, near = false;
     const row = document.querySelector('[data-pressure]');

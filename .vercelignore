@@ -1,0 +1,5 @@
+tools/
+node_modules/
+.claude/
+README.md
+DEPLOY.txt
